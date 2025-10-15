@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Conversor de Minerais de Ferro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+            position: relative;
+        }
+
+        .language-selector {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+        }
+
+        .globe-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.5);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .globe-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        .idioma-dropdown {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            min-width: 180px;
+            display: none;
+            z-index: 1000;
+            overflow: hidden;
+        }
+
+        .idioma-dropdown.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .idioma-option {
+            padding: 12px 20px;
+            color: #2c3e50;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .idioma-option:hover {
+            background: #f8f9fa;
+        }
+
+        .idioma-option.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .calculator-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border-left: 5px solid #667eea;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+
+        select, input[type="number"] {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        select:focus, input[type="number"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        button {
+            flex: 1;
+            padding: 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-calculate {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+
+        .btn-calculate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .btn-clear {
+            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            color: white;
+        }
+
+        .btn-clear:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.3);
+        }
+
+        .resultado {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border: 2px solid #28a745;
+            border-radius: 10px;
+            padding: 25px;
+            margin-top: 25px;
+            display: none;
+        }
+
+        .resultado.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .resultado h3 {
+            color: #155724;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        .resultado .valor {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #28a745;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .calculo-detalhado {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #28a745;
+        }
+
+        .calculo-detalhado h4 {
+            color: #155724;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+        }
+
+        .calculo-linha {
+            padding: 8px 0;
+            border-bottom: 1px solid #e1e8ed;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .calculo-linha:last-child {
+            border-bottom: none;
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #28a745;
+            margin-top: 10px;
+            padding-top: 15px;
+            border-top: 2px solid #28a745;
+        }
+
+        .calculo-linha .label {
+            color: #2c3e50;
+        }
+
+        .calculo-linha .value {
+            color: #495057;
+            font-weight: 600;
+        }
+
+        .formula-display {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            font-size: 1.1em;
+            color: #495057;
+        }
+
+        .resultado .detalhes {
+            color: #155724;
+            opacity: 0.8;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .tabela-minerais {
+            margin-top: 40px;
+        }
+
+        .tabela-minerais h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e1e8ed;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .historico {
+            margin-top: 30px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .historico h3 {
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+
+        .historico-item {
+            background: #f8f9fa;
+            border-radius: 5px;
+            padding: 10px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+            }
+            
+            .language-selector {
+                top: 15px;
+                right: 15px;
+            }
+
+            .globe-btn {
+                width: 35px;
+                height: 35px;
+                font-size: 18px;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+                padding-right: 50px;
+            }
+            
+            table {
+                font-size: 14px;
+            }
+            
+            th, td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="language-selector">
+                <button class="globe-btn" id="globeBtn" onclick="toggleIdioma()">
+                    🌐
+                </button>
+                <div class="idioma-dropdown" id="idiomaDropdown">
+                    <button class="idioma-option active" onclick="mudarIdioma('pt')" data-lang="pt">
+                        🇧🇷 Português
+                    </button>
+                    <button class="idioma-option" onclick="mudarIdioma('en')" data-lang="en">
+                        🇺🇸 English
+                    </button>
+                    <button class="idioma-option" onclick="mudarIdioma('ru')" data-lang="ru">
+                        🇷🇺 Русский
+                    </button>
+                </div>
+            </div>
+            <h1 data-i18n="title">🔧 Conversor de Minerais de Ferro</h1>
+            <p data-i18n="subtitle">Calcule o teor de ferro total (Fe) a partir de minerais de ferro</p>
+        </div>
+
+        <div class="content">
+            <div class="calculator-section">
+                <div class="form-group">
+                    <label for="mineral" data-i18n="selectMineral">Selecione o Mineral:</label>
+                    <select id="mineral">
+                        <option value="" data-i18n="chooseMineral">Escolha um mineral...</option>
+                        <option value="0.699438624522722" data-formula="Fe₂O₃" data-name-pt="Hematita" data-name-en="Hematite" data-name-ru="Гематит">Hematita (Fe₂O₃)</option>
+                        <option value="0.699438624522722" data-formula="Fe₂O₃" data-name-pt="Martita" data-name-en="Martite" data-name-ru="Мартит">Martita (Fe₂O₃)</option>
+                        <option value="0.723957593771231" data-formula="Fe₃O₄" data-name-pt="Magnetita" data-name-en="Magnetite" data-name-ru="Магнетит">Magnetita (Fe₃O₄)</option>
+                        <option value="0.499381578947368" data-formula="Fe₂TiO₄" data-name-pt="Titanomagnetita" data-name-en="Titanomagnetite" data-name-ru="Титаномагнетит">Titanomagnetita (Fe₂TiO₄)</option>
+                        <option value="0.766439140886591" data-formula="FeO(OH)" data-name-pt="Goetita" data-name-en="Goethite" data-name-ru="Гётит">Goetita (FeO·OH)</option>
+                        <option value="0.628489386955756" data-formula="FeO(OH)·nH₂O" data-name-pt="Limonita" data-name-en="Limonite" data-name-ru="Лимонит">Limonita (FeO(OH)·nH₂O)</option>
+                        <option value="0.482169417926112" data-formula="FeCO₃" data-name-pt="Siderita" data-name-en="Siderite" data-name-ru="Сидерит">Siderita (FeCO₃)</option>
+                        <option value="0.367928764450798" data-formula="FeTiO₃" data-name-pt="Ilmenita" data-name-en="Ilmenite" data-name-ru="Ильменит">Ilmenita (FeTiO₃)</option>
+                        <option value="0.465603958204404" data-formula="FeS₂" data-name-pt="Pirita" data-name-en="Pyrite" data-name-ru="Пирит">Pirita (FeS₂)</option>
+                        <option value="0.777305232733868" data-formula="FeO" data-name-pt="Wüstita" data-name-en="Wüstite" data-name-ru="Вюстит">Wüstita (FeO)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="teor" data-i18n="mineralContent">Teor do Mineral (%):</label>
+                    <input type="number" id="teor" placeholder="Ex: 57.25" step="0.01" min="0" max="100">
+                </div>
+
+                <div class="btn-group">
+                    <button class="btn-calculate" onclick="calcular()">
+                        <span data-i18n="btnCalculate">🧮 CALCULAR</span>
+                    </button>
+                    <button class="btn-clear" onclick="limpar()">
+                        <span data-i18n="btnClear">🗑️ LIMPAR</span>
+                    </button>
+                </div>
+
+                <div id="resultado" class="resultado">
+                    <h3 data-i18n="resultTitle">✅ Resultado do Cálculo</h3>
+                    <div class="valor" id="valorFe">--</div>
+                    
+                    <div class="calculo-detalhado">
+                        <h4 data-i18n="detailedCalc">📊 Cálculo Detalhado:</h4>
+                        
+                        <div class="calculo-linha">
+                            <span class="label" data-i18n="calcMineral">Mineral:</span>
+                            <span class="value" id="calcMineralNome">--</span>
+                        </div>
+                        
+                        <div class="calculo-linha">
+                            <span class="label" data-i18n="calcFormula">Fórmula:</span>
+                            <span class="value" id="calcFormula">--</span>
+                        </div>
+                        
+                        <div class="calculo-linha">
+                            <span class="label" data-i18n="calcContent">Teor informado:</span>
+                            <span class="value" id="calcTeor">--</span>
+                        </div>
+                        
+                        <div class="calculo-linha">
+                            <span class="label" data-i18n="calcFactor">Fator de conversão:</span>
+                            <span class="value" id="calcFator">--</span>
+                        </div>
+                        
+                        <div class="formula-display" id="formulaCalculo">
+                            --
+                        </div>
+                        
+                        <div class="calculo-linha">
+                            <span class="label" data-i18n="calcResult">Ferro Total (Fe):</span>
+                            <span class="value" id="calcResultado">--</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="historico">
+                <h3 data-i18n="historyTitle">📋 Histórico de Cálculos</h3>
+                <div id="listaHistorico">
+                    <p style="color: #6c757d; font-style: italic;" data-i18n="noHistory">Nenhum cálculo realizado ainda.</p>
+                </div>
+            </div>
+
+            <div class="tabela-minerais">
+                <h3 data-i18n="tableTitle">📊 Tabela de Fatores de Conversão</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th data-i18n="thMineral">Mineral</th>
+                            <th data-i18n="thFormula">Fórmula</th>
+                            <th data-i18n="thFactor">Fator de Conversão</th>
+                            <th data-i18n="thDescription">Descrição</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaMineraisBody">
+                        <!-- Será preenchido dinamicamente -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Traduções
+        const translations = {
+            pt: {
+                title: "🔧 Conversor de Minerais de Ferro",
+                subtitle: "Calcule o teor de ferro total (Fe) a partir de minerais de ferro",
+                selectMineral: "Selecione o Mineral:",
+                chooseMineral: "Escolha um mineral...",
+                mineralContent: "Teor do Mineral (%):",
+                btnCalculate: "🧮 CALCULAR",
+                btnClear: "🗑️ LIMPAR",
+                resultTitle: "✅ Resultado do Cálculo",
+                detailedCalc: "📊 Cálculo Detalhado:",
+                calcMineral: "Mineral:",
+                calcFormula: "Fórmula:",
+                calcContent: "Teor informado:",
+                calcFactor: "Fator de conversão:",
+                calcResult: "Ferro Total (Fe):",
+                historyTitle: "📋 Histórico de Cálculos",
+                noHistory: "Nenhum cálculo realizado ainda.",
+                tableTitle: "📊 Tabela de Fatores de Conversão",
+                thMineral: "Mineral",
+                thFormula: "Fórmula",
+                thFactor: "Fator de Conversão",
+                thDescription: "Descrição",
+                alertSelectMineral: "⚠️ Por favor, selecione um mineral!",
+                alertValidContent: "⚠️ Por favor, digite um teor válido entre 0 e 100!",
+                descHematite: "Óxido de ferro(III)",
+                descMagnetite: "Óxido de ferro misto",
+                descTitanomagnetite: "Óxido de ferro-titânio",
+                descGoethite: "Hidróxido de ferro",
+                descSiderite: "Carbonato de ferro",
+                descLimonite: "Hidróxido de ferro hidratado",
+                descIlmenite: "Óxido de ferro e titânio",
+                descPyrite: "Sulfeto de ferro",
+                descWustite: "Óxido de ferro(II)"
+            },
+            en: {
+                title: "🔧 Iron Minerals Converter",
+                subtitle: "Calculate total iron (Fe) content from iron minerals",
+                selectMineral: "Select Mineral:",
+                chooseMineral: "Choose a mineral...",
+                mineralContent: "Mineral Content (%):",
+                btnCalculate: "🧮 CALCULATE",
+                btnClear: "🗑️ CLEAR",
+                resultTitle: "✅ Calculation Result",
+                detailedCalc: "📊 Detailed Calculation:",
+                calcMineral: "Mineral:",
+                calcFormula: "Formula:",
+                calcContent: "Entered content:",
+                calcFactor: "Conversion factor:",
+                calcResult: "Total Iron (Fe):",
+                historyTitle: "📋 Calculation History",
+                noHistory: "No calculations performed yet.",
+                tableTitle: "📊 Conversion Factors Table",
+                thMineral: "Mineral",
+                thFormula: "Formula",
+                thFactor: "Conversion Factor",
+                thDescription: "Description",
+                alertSelectMineral: "⚠️ Please select a mineral!",
+                alertValidContent: "⚠️ Please enter a valid content between 0 and 100!",
+                descHematite: "Iron(III) oxide",
+                descMagnetite: "Mixed iron oxide",
+                descTitanomagnetite: "Iron-titanium oxide",
+                descGoethite: "Iron hydroxide",
+                descSiderite: "Iron carbonate",
+                descLimonite: "Hydrated iron hydroxide",
+                descIlmenite: "Iron-titanium oxide",
+                descPyrite: "Iron sulfide",
+                descWustite: "Iron(II) oxide"
+            },
+            ru: {
+                title: "🔧 Конвертер железных минералов",
+                subtitle: "Рассчитайте общее содержание железа (Fe) из железных минералов",
+                selectMineral: "Выберите минерал:",
+                chooseMineral: "Выберите минерал...",
+                mineralContent: "Содержание минерала (%):",
+                btnCalculate: "🧮 РАССЧИТАТЬ",
+                btnClear: "🗑️ ОЧИСТИТЬ",
+                resultTitle: "✅ Результат расчета",
+                detailedCalc: "📊 Подробный расчет:",
+                calcMineral: "Минерал:",
+                calcFormula: "Формула:",
+                calcContent: "Введенное содержание:",
+                calcFactor: "Коэффициент преобразования:",
+                calcResult: "Общее железо (Fe):",
+                historyTitle: "📋 История расчетов",
+                noHistory: "Расчеты еще не выполнены.",
+                tableTitle: "📊 Таблица коэффициентов преобразования",
+                thMineral: "Минерал",
+                thFormula: "Формула",
+                thFactor: "Коэффициент",
+                thDescription: "Описание",
+                alertSelectMineral: "⚠️ Пожалуйста, выберите минерал!",
+                alertValidContent: "⚠️ Пожалуйста, введите допустимое значение от 0 до 100!",
+                descHematite: "Оксид железа(III)",
+                descMagnetite: "Смешанный оксид железа",
+                descTitanomagnetite: "Оксид железа-титана",
+                descGoethite: "Гидроксид железа",
+                descSiderite: "Карбонат железа",
+                descLimonite: "Гидратированный гидроксид железа",
+                descIlmenite: "Оксид железа-титана",
+                descPyrite: "Сульфид железа",
+                descWustite: "Оксид железа(II)"
+            }
+        };
+
+        // Dados dos minerais
+        const minerais = [
+            { nome: {pt: "Hematita", en: "Hematite", ru: "Гематит"}, formula: "Fe₂O₃", fator: "0,699438624522722", desc: "descHematite" },
+            { nome: {pt: "Martita", en: "Martite", ru: "Мартит"}, formula: "Fe₂O₃", fator: "0,699438624522722", desc: "descHematite" },
+            { nome: {pt: "Magnetita", en: "Magnetite", ru: "Магнетит"}, formula: "Fe₃O₄", fator: "0,723957593771231", desc: "descMagnetite" },
+            { nome: {pt: "Titanomagnetita", en: "Titanomagnetite", ru: "Титаномагнетит"}, formula: "Fe₂TiO₄", fator: "0,499381578947368", desc: "descTitanomagnetite" },
+            { nome: {pt: "Goetita", en: "Goethite", ru: "Гётит"}, formula: "FeO·OH", fator: "0,766439140886591", desc: "descGoethite" },
+            { nome: {pt: "Limonita", en: "Limonite", ru: "Лимонит"}, formula: "FeO(OH)·nH₂O", fator: "0,628489386955756", desc: "descLimonite" },
+            { nome: {pt: "Siderita", en: "Siderite", ru: "Сидерит"}, formula: "FeCO₃", fator: "0,482169417926112", desc: "descSiderite" },
+            { nome: {pt: "Ilmenita", en: "Ilmenite", ru: "Ильменит"}, formula: "FeTiO₃", fator: "0,367928764450798", desc: "descIlmenite" },
+            { nome: {pt: "Pirita", en: "Pyrite", ru: "Пирит"}, formula: "FeS₂", fator: "0,465603958204404", desc: "descPyrite" },
+            { nome: {pt: "Wüstita", en: "Wüstite", ru: "Вюстит"}, formula: "FeO", fator: "0,777305232733868", desc: "descWustite" }
+        ];
+
+        let idiomaAtual = 'pt';
+        let historico = [];
+
+        // Função para toggle do dropdown
+        function toggleIdioma() {
+            const dropdown = document.getElementById('idiomaDropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        // Fechar dropdown ao clicar fora
+        document.addEventListener('click', function(event) {
+            const dropdown = document.getElementById('idiomaDropdown');
+            const globeBtn = document.getElementById('globeBtn');
+            
+            if (!dropdown.contains(event.target) && event.target !== globeBtn) {
+                dropdown.classList.remove('show');
+            }
+        });
+
+        // Função para mudar idioma
+        function mudarIdioma(lang) {
+            idiomaAtual = lang;
+            
+            // Atualizar opções ativas
+            document.querySelectorAll('.idioma-option').forEach(opt => {
+                opt.classList.remove('active');
+                if (opt.getAttribute('data-lang') === lang) {
+                    opt.classList.add('active');
+                }
+            });
+            
+            // Fechar dropdown
+            document.getElementById('idiomaDropdown').classList.remove('show');
+            
+            // Atualizar textos
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang][key]) {
+                    el.textContent = translations[lang][key];
+                }
+            });
+            
+            // Atualizar opções do select
+            atualizarSelectMinerais();
+            
+            // Atualizar tabela
+            atualizarTabelaMinerais();
+            
+            // Atualizar histórico
+            atualizarHistorico();
+        }
+
+        function atualizarSelectMinerais() {
+            const select = document.getElementById('mineral');
+            const opcoes = select.querySelectorAll('option');
+            
+            opcoes.forEach((opcao, index) => {
+                if (index === 0) {
+                    opcao.textContent = translations[idiomaAtual].chooseMineral;
+                } else {
+                    const namePt = opcao.getAttribute('data-name-pt');
+                    const nameEn = opcao.getAttribute('data-name-en');
+                    const nameRu = opcao.getAttribute('data-name-ru');
+                    const formula = opcao.getAttribute('data-formula');
+                    
+                    let nome = namePt;
+                    if (idiomaAtual === 'en') nome = nameEn;
+                    if (idiomaAtual === 'ru') nome = nameRu;
+                    
+                    opcao.textContent = `${nome} (${formula})`;
+                }
+            });
+        }
+
+        function atualizarTabelaMinerais() {
+            const tbody = document.getElementById('tabelaMineraisBody');
+            tbody.innerHTML = '';
+            
+            minerais.forEach(mineral => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${mineral.nome[idiomaAtual]}</td>
+                    <td>${mineral.formula}</td>
+                    <td>${mineral.fator}</td>
+                    <td>${translations[idiomaAtual][mineral.desc]}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function calcular() {
+            const mineralSelect = document.getElementById('mineral');
+            const teorInput = document.getElementById('teor');
+            
+            const fator = parseFloat(mineralSelect.value);
+            const teor = parseFloat(teorInput.value.replace(',', '.'));
+            
+            if (!fator) {
+                alert(translations[idiomaAtual].alertSelectMineral);
+                return;
+            }
+            
+            if (isNaN(teor) || teor < 0 || teor > 100) {
+                alert(translations[idiomaAtual].alertValidContent);
+                return;
+            }
+            
+            const feTotal = teor * fator;
+            const selectedOption = mineralSelect.options[mineralSelect.selectedIndex];
+            const formula = selectedOption.getAttribute('data-formula');
+            
+            let mineralNome = selectedOption.getAttribute('data-name-pt');
+            if (idiomaAtual === 'en') mineralNome = selectedOption.getAttribute('data-name-en');
+            if (idiomaAtual === 'ru') mineralNome = selectedOption.getAttribute('data-name-ru');
+            
+            // Mostrar resultado
+            document.getElementById('valorFe').textContent = feTotal.toFixed(2) + '% Fe';
+            
+            // Preencher cálculo detalhado
+            document.getElementById('calcMineralNome').textContent = mineralNome;
+            document.getElementById('calcFormula').textContent = formula;
+            document.getElementById('calcTeor').textContent = teor.toFixed(2) + '%';
+            document.getElementById('calcFator').textContent = fator.toFixed(15);
+            document.getElementById('formulaCalculo').textContent = `${teor.toFixed(2)}% × ${fator.toFixed(6)} = ${feTotal.toFixed(2)}% Fe`;
+            document.getElementById('calcResultado').textContent = feTotal.toFixed(2) + '% Fe';
+            
+            document.getElementById('resultado').classList.add('show');
+            
+            // Adicionar ao histórico
+            const agora = new Date();
+            const item = {
+                data: agora.toLocaleString(idiomaAtual === 'pt' ? 'pt-BR' : idiomaAtual === 'en' ? 'en-US' : 'ru-RU'),
+                mineral: mineralNome,
+                formula: formula,
+                teor: teor.toFixed(2),
+                fator: fator.toFixed(6),
+                resultado: feTotal.toFixed(2)
+            };
+            
+            historico.unshift(item);
+            if (historico.length > 10) historico.pop();
+            
+            atualizarHistorico();
+        }
+
+        function limpar() {
+            document.getElementById('mineral').value = '';
+            document.getElementById('teor').value = '';
+            document.getElementById('resultado').classList.remove('show');
+        }
+
+        function atualizarHistorico() {
+            const lista = document.getElementById('listaHistorico');
+            
+            if (historico.length === 0) {
+                lista.innerHTML = `<p style="color: #6c757d; font-style: italic;">${translations[idiomaAtual].noHistory}</p>`;
+                return;
+            }
+            
+            let html = '';
+            historico.forEach((item, index) => {
+                html += `
+                    <div class="historico-item">
+                        <strong>${item.data}</strong><br>
+                        ${item.mineral} (${item.formula}): ${item.teor}% → <strong>${item.resultado}% Fe</strong>
+                        <small style="color: #6c757d;">(${translations[idiomaAtual].calcFactor}: ${item.fator})</small>
+                    </div>
+                `;
+            });
+            
+            lista.innerHTML = html;
+        }
+
+        // Permitir Enter para calcular
+        document.getElementById('teor').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                calcular();
+            }
+        });
+
+        // Inicializar
+        window.onload = function() {
+            atualizarTabelaMinerais();
+        };
+    </script>
+</body>
+</html>
